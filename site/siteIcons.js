@@ -52,17 +52,6 @@ export const CLOSE_ICON = {
   ],
 };
 
-export const SEARCH_ICON = {
-  name: 'Search',
-  color: '#8b5cff',
-  mark: '#e4d9ff',
-  parts: [
-    { line: [40, 40, 54, 54, 10.5], pull: [40, 40, 58, 58, 10.5], slow: 1.4 },
-    { dot: [27, 27, 20], pull: [24, 24, 23] },
-    { dot: [27, 27, 11.5], pull: [24, 24, 15], top: true },
-  ],
-};
-
 export const PLAY_ICON = {
   name: 'Play',
   color: '#ff3b2f',

@@ -1,4 +1,4 @@
-import { getSvgCode } from '../formats/svg.js';
+import { getSvgCode } from './formats/svg.js';
 
 const addresses = new Map();
 

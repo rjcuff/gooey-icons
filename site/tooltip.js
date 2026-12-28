@@ -35,8 +35,7 @@ export function addTooltip(button, text) {
   };
 }
 
-// For things that decide themselves when they are hovered, like the wall.
-export function openTooltip(element, text) {
+function openTooltip(element, text) {
   clearTimeout(delayTimer);
   if (performance.now() - closedAt < WARM_TIME) {
     show(element, text, 'instant');

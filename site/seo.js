@@ -2,7 +2,7 @@ import { icons } from '../src/icons/index.js';
 import { GITHUB_URL, NAME, SITE_URL, TAGLINE } from './project.js';
 
 const TITLE = `${NAME}: ${TAGLINE}`;
-const DESCRIPTION = `${TAGLINE}. ${icons.length} bold, animated goo icons for React and plain JavaScript. Drag the wall, play with one, change its color and copy the code.`;
+const DESCRIPTION = `${TAGLINE}. ${icons.length} bold, animated goo icons for React and plain JavaScript. Hover one to play it, change its color and copy the code.`;
 const IMAGE = { width: 1200, height: 630, alt: `${TITLE}, on a wall of colorful goo icons` };
 
 // A Vite plugin. It fills in the %WORDS% in index.html, adds what search engines and link

@@ -1,0 +1,85 @@
+/* The pop-up on small screens: a sheet from the bottom, made for a thumb. sheet.js lets you
+   drag it. The same size is in screens.js. */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .icon-dialog {
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    width: 100%;
+    max-width: 560px;
+    max-height: 90dvh;
+    margin: auto auto 0;
+    border-radius: 28px 28px 0 0;
+    /* Hides the gap below when you pull the sheet up. */
+    box-shadow: 0 80px 0 var(--card);
+    opacity: 1;
+    transform: translateY(100%);
+    transition-duration: var(--close-time, 300ms);
+    transition-timing-function: var(--ease-sheet);
+    /* A finger may only scroll the colors sideways. Up and down drags the sheet. */
+    touch-action: pan-x;
+  }
+  .icon-dialog[open] {
+    transform: translateY(calc(var(--dragged, 0) * 1px));
+    transition-duration: 450ms;
+  }
+  .icon-dialog[open]::backdrop { opacity: var(--dimmed, 1); }
+  .icon-dialog.dragging, .icon-dialog.dragging::backdrop { transition: none; }
+  @starting-style { .icon-dialog[open] { opacity: 1; transform: translateY(100%); } }
+
+  /* Too little room for everything: the middle scrolls, the title and Copy stay. */
+  .icon-dialog.scrolls { touch-action: pan-x pan-y; }
+  .title-row { position: sticky; z-index: 1; top: 0; padding: 20px 8px 4px 20px; background: var(--card); touch-action: none; }
+  .copy-code { position: sticky; bottom: 0; padding: 4px 0 calc(16px + env(safe-area-inset-bottom)); background: var(--card); }
+
+  /* The grab bar */
+  .title-row::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: calc(50% - 20px);
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: #55555c;
+  }
+
+  .panel { grid-template: "title" auto "stage" auto "controls" auto / minmax(0, 1fr); }
+  .stage { padding: 0 20px 8px; }
+  .player { display: none; } /* you tap the icon itself */
+  .blob svg { width: clamp(104px, 22dvh, 168px); }
+  .controls { gap: 8px; padding: 0 20px; }
+
+  /* One row of colors, from edge to edge */
+  #colors { margin: 0 -20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .color-picker { display: flex; width: max-content; padding: 0 12px; }
+  .swatch { flex: none; width: 44px; }
+  .swatch::before { width: 24px; height: 24px; }
+
+  #component-dialog .panel { grid-template-columns: minmax(0, 1fr); }
+  #component-dialog pre { height: clamp(112px, 34dvh, 320px); }
+  #component-stage { zoom: 1; min-height: clamp(120px, 24dvh, 200px); }
+
+  .format-row { flex-wrap: wrap; }
+  #format-tabs { width: 100%; }
+  #format-tabs .row > * { flex: 1; }
+  .note:empty { display: none; }
+  .note { width: 100%; text-align: center; }
+  .icon-dialog pre { height: clamp(112px, 18dvh, 200px); overscroll-behavior: contain; touch-action: pan-x pan-y; }
+  .copy-code .main-button { height: 52px; }
+}
+
+/* A phone held sideways has room next to the icon. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .icon-dialog { max-width: 760px; }
+  .panel { grid-template: "title title" auto "stage controls" auto / 200px minmax(0, 1fr); }
+  .stage { align-self: start; padding-top: 16px; }
+  .blob svg { width: 140px; }
+  #component-dialog .panel { grid-template-columns: 300px minmax(0, 1fr); }
+  #component-dialog pre { height: 160px; }
+}
+
+/* The finger may still drag it. Everything else only fades. */
+@media (prefers-reduced-motion: reduce) and (max-width: 760px), (prefers-reduced-motion: reduce) and (max-height: 500px) and (pointer: coarse) {
+  .icon-dialog { opacity: 0; transform: translateY(calc(var(--dragged, 0) * 1px)); transition-property: opacity, display, overlay; }
+  .icon-dialog[open] { opacity: 1; }
+  @starting-style { .icon-dialog[open] { opacity: 0; transform: none; } }
+}

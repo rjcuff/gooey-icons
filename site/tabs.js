@@ -1,4 +1,6 @@
-// Fills a <fieldset> with one tab per name. onPick receives the name of the picked one.
+// Fills a <fieldset> with one tab per name. onPick receives the name of the picked one, and whether
+// the keyboard was used.
+// Returns pick, to pick one from your own code. That does not call onPick.
 //
 // The highlight is a second row of tabs in the picked colors, lying exactly on top
 // of the first. clip-path hides all of it except one tab, and moving that window
@@ -30,12 +32,18 @@ export function createTabs(tabs, { label, names, picked, onPick }) {
   tabs.addEventListener('pointerdown', () => { usedKeyboard = false; });
   tabs.addEventListener('change', (event) => {
     moveHighlight(!usedKeyboard);
-    onPick(event.target.value);
+    onPick(event.target.value, { usedKeyboard });
   });
 
   // The tabs change width when the font loads or the window resizes.
   new ResizeObserver(() => moveHighlight(false)).observe(row);
   moveHighlight(false);
+
+  function pick(name) {
+    labels[names.indexOf(name)].querySelector('input').checked = true;
+    moveHighlight(false);
+  }
+  return { pick };
 }
 
 function createTab(name, group, isPicked) {

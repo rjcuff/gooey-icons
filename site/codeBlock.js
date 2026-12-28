@@ -19,7 +19,7 @@ export function setUpCodeBlock(getLook) {
     getText: () => code.textContent,
     onFail: () => getSelection().selectAllChildren(code),
   });
-  document.getElementById('copy-code').append(copyButton.element);
+  document.querySelector('#icon-dialog .copy-code').append(copyButton.element);
 
   createTabs(document.getElementById('format-tabs'), {
     label: 'Code format',

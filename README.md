@@ -14,6 +14,7 @@
 </p>
 <p align="center">
   <a href="./src/icons">Icons</a> ·
+  <a href="./site/components">Components</a> ·
   <a href="./LICENSE">MIT</a>
 </p>
 
