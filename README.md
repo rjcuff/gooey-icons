@@ -1,3 +1,5 @@
+<h1 align="center">Gooey icons</h1>
+
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./.github/media/gooey-dark.png">
