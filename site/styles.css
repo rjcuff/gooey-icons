@@ -10,11 +10,15 @@
   --raised: #2b2b2e; /* things on top of a card */
   --button: var(--card); /* round buttons. The cat's face on GitHub follows it. */
   --mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  /* The top bar: 16px above and below its 44px buttons, plus the notch of a phone. */
+  --bar-row: 76px;
+  --bar-height: calc(var(--bar-row) + env(safe-area-inset-top));
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 * { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: var(--bar-height); } /* nothing you jump to ends up behind the bar */
 /* The page behind an open pop-up does not scroll. */
 html:has(dialog[open]) { overflow: hidden; }
 [hidden] { display: none !important; }
@@ -83,8 +87,19 @@ button, .round-button {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: calc(16px + env(safe-area-inset-top)) 20px 16px 24px;
-  background: linear-gradient(var(--bg) 75%, transparent);
+  height: var(--bar-height);
+  /* A phone held sideways has its notch on the left or right. */
+  padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
+  background: var(--bg);
+}
+/* What scrolls under the bar fades out just below it, never behind the buttons. */
+.top-bar::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 20px;
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
 }
 .name {
   display: flex;
@@ -147,8 +162,7 @@ main {
   max-width: 1200px;
   min-height: 100svh;
   margin: 0 auto;
-  padding: 0 24px 56px;
-  scroll-margin-top: 76px; /* the top bar */
+  padding: 0 max(24px, env(safe-area-inset-right)) 56px max(24px, env(safe-area-inset-left));
 }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
 .card {
@@ -342,12 +356,13 @@ h3 { flex: 1; margin: 0; font: 400 22px/1.2 "Bagel Fat One", "Arial Rounded MT B
 }
 
 @media (max-width: 640px) {
-  .top-bar { gap: 4px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px 16px; }
+  :root { --bar-row: 68px; }
+  .top-bar { gap: 4px; padding-inline: 16px 12px; }
   #section-tabs .row > * { padding: 0 11px; }
   header { padding: 28px 16px 32px; }
   .install { margin-top: 12px; }
   .install .row > * { padding: 0 11px; }
-  main { padding: 0 16px 64px; scroll-margin-top: 60px; }
+  main { padding: 0 16px 64px; }
   .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .card { --icon: 148px; height: 248px; contain-intrinsic-height: 248px; border-radius: 28px; }
   #component-section .card { height: 340px; contain-intrinsic-height: 340px; }

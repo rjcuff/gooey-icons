@@ -8,6 +8,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 // and the back button work.
 export function setUpSections() {
   const main = document.getElementById('main');
+  const bar = document.querySelector('.top-bar');
   const tabList = document.getElementById('section-tabs');
   const sections = {
     Icons: document.getElementById('icon-section'),
@@ -65,8 +66,7 @@ export function setUpSections() {
 
   // Only if you had scrolled past it. Otherwise nothing on screen should move.
   function goToStart() {
-    const barHeight = parseFloat(getComputedStyle(main).scrollMarginTop);
-    if (main.getBoundingClientRect().top < barHeight) main.scrollIntoView();
+    if (main.getBoundingClientRect().top < bar.offsetHeight) main.scrollIntoView();
   }
 
   // Back, forward, or a changed address. At once, because the browser also puts the page

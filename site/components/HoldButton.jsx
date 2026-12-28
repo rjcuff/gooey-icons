@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GooeyLike, GooeyRocket } from 'gooey-icons';
 
 const HOLD_TIME = 1100; // ms. Also the time in the CSS.
@@ -8,7 +8,6 @@ const DONE_TIME = 1800;
 export function HoldButton({ text = 'Hold to launch', doneText = 'Launched', onConfirm }) {
   const [phase, setPhase] = useState('resting'); // or 'holding' or 'done'
   const timer = useRef(0);
-  const gooId = `goo${useId().replace(/\W/g, '')}`;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
