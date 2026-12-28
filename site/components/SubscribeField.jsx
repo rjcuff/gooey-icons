@@ -149,6 +149,9 @@ const css = `
 .gooey-subscribe.sending .subscribe-result span { animation-delay: 140ms; } /* the goo comes first */
 @keyframes gooey-subscribe-appear { from { opacity: 0; transform: translateY(10px) scale(0.92); } }
 
+/* The icon's empty layer for details would be filtered for nothing. */
+.gooey-subscribe g > g:empty { filter: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .gooey-subscribe .subscribe-goo { transition: none !important; }
   .gooey-subscribe .subscribe-result span { animation-name: gooey-subscribe-fade; }

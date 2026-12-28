@@ -41,21 +41,24 @@ export function FilterChips({ title = 'Flowers', options = ['New', 'Sale', 'Wild
           </button>
         ))}
         {/* The same words in white on pink, all in one layer, so chosen chips have no seam. A
-            growing circle shows them: a letter turns white exactly where the color is. */}
-        <div className="chips-row chips-goo" aria-hidden="true">
-          {options.map((option, i) => {
-            const isChosen = chosen.includes(option);
-            const isJoined = isChosen && chosen.includes(options[i + 1]);
-            return (
-              <span key={option} className="chips-slot">
-                <span className={`chips-color ${isChosen ? 'chosen' : ''}`} style={{ '--start': starts[option] }}>
-                  {option}
+            growing circle shows them: a letter turns white exactly where the color is. The
+            layer below it is the dark side, the same shapes 4px lower. */}
+        {['chips-side', 'chips-goo'].map((layer) => (
+          <div key={layer} className={`chips-row ${layer}`} aria-hidden="true">
+            {options.map((option, i) => {
+              const isChosen = chosen.includes(option);
+              const isJoined = isChosen && chosen.includes(options[i + 1]);
+              return (
+                <span key={option} className="chips-slot">
+                  <span className={`chips-color ${isChosen ? 'chosen' : ''}`} style={{ '--start': starts[option] }}>
+                    {option}
+                  </span>
+                  {i < options.length - 1 && <Neck isJoined={isJoined} />}
                 </span>
-                {i < options.length - 1 && <Neck isJoined={isJoined} />}
-              </span>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -106,21 +109,25 @@ const css = `
 .gooey-chips button { background: #eceef4; color: #454853; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .gooey-chips button:focus-visible { outline: 2px solid #2f6bff; outline-offset: 2px; }
 
-/* The shadow gives the goo its dark side. */
-.gooey-chips .chips-goo { position: absolute; inset: 0; filter: drop-shadow(0 4px 0 #a8124a); pointer-events: none; }
+.gooey-chips .chips-side, .gooey-chips .chips-goo { position: absolute; inset: 0; pointer-events: none; }
+.gooey-chips .chips-side { --color: #a8124a; --text: transparent; top: 4px; }
+.gooey-chips .chips-goo { --color: #e3246e; --text: #fff; }
 .gooey-chips .chips-slot { position: relative; }
 .gooey-chips .chips-color {
   display: block;
-  background: #e3246e;
-  color: #fff;
+  background: var(--color);
+  color: var(--text);
   clip-path: circle(0 at var(--start, 50% 50%));
   transition: clip-path 180ms cubic-bezier(0.3, 0.6, 0.4, 1);
 }
 .gooey-chips .chosen { clip-path: circle(100px at var(--start, 50% 50%)); transition-duration: 280ms; }
 
 /* It waits for the color to get there, and lets go first. */
-.gooey-chips .chips-neck { position: absolute; top: 0; right: -13px; fill: #e3246e; opacity: 0; transform: scaleY(0.3); transition: transform 90ms ease-out, opacity 60ms; }
+.gooey-chips .chips-neck { position: absolute; top: 0; right: -13px; fill: var(--color); opacity: 0; transform: scaleY(0.3); transition: transform 90ms ease-out, opacity 60ms; }
 .gooey-chips .joined { opacity: 1; transform: none; transition: transform 420ms 90ms var(--spring), opacity 40ms 90ms; }
+
+/* The icon's empty layer for details would be filtered for nothing. */
+.gooey-chips g > g:empty { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .gooey-chips .chips-color { clip-path: none; opacity: 0; transition: opacity 150ms; }

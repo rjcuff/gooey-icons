@@ -13,6 +13,7 @@ export function GooSlider({ label = 'Volume', start = 40, onChange }) {
   const [value, setValue] = useState(start);
   const icon = useRef(null);
   const goo = useRef(null);
+  const side = useRef(null);
   const spring = useRef({ position: getPosition(start), speed: 0, target: 0, frame: 0 });
 
   // While you drag, the value changes many times a second. So one loop keeps running and only
@@ -27,7 +28,9 @@ export function GooSlider({ label = 'Volume', start = 40, onChange }) {
     function move(time) {
       const isThere = stepSpring(thumb, Math.min(time - lastTime, 50));
       lastTime = time;
-      goo.current.style.clipPath = drawGoo(thumb);
+      const shape = drawGoo(thumb);
+      goo.current.style.clipPath = shape;
+      side.current.style.clipPath = shape;
       thumb.frame = isThere ? 0 : requestAnimationFrame(move);
     }
     move(lastTime);
@@ -44,6 +47,7 @@ export function GooSlider({ label = 'Volume', start = 40, onChange }) {
     onChange?.(newValue);
   }
 
+  const firstShape = drawGoo({ position: getPosition(start), speed: 0 });
   const playIcon = () => icon.current.dispatchEvent(new MouseEvent('click'));
   return (
     <div className="gooey-slider">
@@ -54,9 +58,8 @@ export function GooSlider({ label = 'Volume', start = 40, onChange }) {
         <span className="slider-value" aria-hidden="true">{value === 0 ? 'Muted' : `${value}%`}</span>
       </div>
       <div className="slider-track">
-        <span className="slider-shade">
-          <span ref={goo} className="slider-goo" style={{ clipPath: drawGoo({ position: getPosition(start), speed: 0 }) }} />
-        </span>
+        <span ref={side} className="slider-side" style={{ clipPath: firstShape }} />
+        <span ref={goo} className="slider-goo" style={{ clipPath: firstShape }} />
         <input
           type="range"
           aria-label={label}
@@ -135,12 +138,15 @@ const css = `
 
 .gooey-slider .slider-track { position: relative; width: 232px; height: 48px; }
 .gooey-slider .slider-track::before { content: ""; position: absolute; inset: 16px 0 20px; border-radius: 6px; background: #e4e7ef; }
-/* The shadow gives the goo its dark side. */
-.gooey-slider .slider-shade { position: absolute; inset: 0; filter: drop-shadow(0 4px 0 #1743ae); pointer-events: none; }
-.gooey-slider .slider-goo { position: absolute; inset: 0; background: #2563f5; }
+/* The dark side is the same shape, 4px lower. */
+.gooey-slider .slider-side { position: absolute; inset: 4px 0 -4px; background: #1743ae; pointer-events: none; }
+.gooey-slider .slider-goo { position: absolute; inset: 0; background: #2563f5; pointer-events: none; }
 
 .gooey-slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; }
 .gooey-slider input::-webkit-slider-thumb { width: 36px; height: 48px; }
 .gooey-slider input::-moz-range-thumb { width: 36px; height: 48px; border: 0; }
 .gooey-slider:has(:focus-visible) { outline: 2px solid #5b9bff; outline-offset: 3px; }
+
+/* The icon's empty layer for details would be filtered for nothing. */
+.gooey-slider g > g:empty { filter: none; }
 `;

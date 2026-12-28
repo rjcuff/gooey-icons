@@ -13,8 +13,8 @@
   Icons that melt. 54 of them, animated, for React and plain JavaScript.
 </p>
 <p align="center">
-  <a href="./src/icons">Icons</a> ·
-  <a href="./site/components">Components</a> ·
+  <a href="https://gooey.ryancuff.com">Icons</a> ·
+  <a href="https://gooey.ryancuff.com/#components">Components</a> ·
   <a href="./LICENSE">MIT</a>
 </p>
 

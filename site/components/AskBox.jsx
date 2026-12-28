@@ -360,6 +360,9 @@ const css = `
 /* Only for screen readers */
 .gooey-ask b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* The icon's empty layer for details would be filtered for nothing. */
+.gooey-ask g > g:empty { filter: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .gooey-ask i { animation-name: gooey-ask-fade; }
   .gooey-ask button { transform: none !important; }

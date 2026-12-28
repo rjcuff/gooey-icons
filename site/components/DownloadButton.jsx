@@ -158,6 +158,9 @@ const css = `
 /* Only for screen readers */
 .gooey-download-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* The icon's empty layer for details would be filtered for nothing. */
+.gooey-download g > g:empty { filter: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .gooey-download { transform: none !important; }
   .gooey-download .download-words { animation-name: gooey-download-fade; }

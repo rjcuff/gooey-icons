@@ -183,6 +183,9 @@ const css = `
 .gooey-approval.working .approval-result { animation: gooey-approval-busy 700ms 500ms ease-in-out infinite alternate; }
 @keyframes gooey-approval-busy { to { opacity: 0.6; } }
 
+/* The icon's empty layer for details would be filtered for nothing. */
+.gooey-approval g > g:empty { filter: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .gooey-approval i { transition: none !important; }
   .gooey-approval .approval-words { animation-name: gooey-approval-fade; }

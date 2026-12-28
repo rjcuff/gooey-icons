@@ -154,6 +154,9 @@ const css = `
 .gooey-hold:not(.done) .hold-done > span { transition-duration: 100ms; }
 .gooey-hold .hold-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* The icon's empty layer for details would be filtered for nothing. */
+.gooey-hold g > g:empty { filter: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .gooey-hold .hold-words > span { transform: none !important; }
 }

@@ -17,6 +17,7 @@ export function SegmentedControl({ title = 'Steps', options = PERIODS, onChange 
   const [picked, setPicked] = useState(0);
   const tray = useRef(null);
   const thumb = useRef(null);
+  const side = useRef(null);
   const spring = useRef({ position: 0, speed: 0 }); // lives on, so you can turn around midway
   const width = (TRAY_WIDTH - 2 * GAP) / options.length;
   const id = `goo${useId().replace(/\W/g, '')}`;
@@ -31,7 +32,9 @@ export function SegmentedControl({ title = 'Steps', options = PERIODS, onChange 
     function move(time) {
       const isThere = stepSpring(spring.current, target, Math.min(time - lastTime, 50));
       lastTime = time;
-      thumb.current.style.clipPath = drawThumb(spring.current, width);
+      const shape = drawThumb(spring.current, width);
+      thumb.current.style.clipPath = shape;
+      side.current.style.clipPath = shape;
       if (!isThere) frame = requestAnimationFrame(move);
     }
     move(lastTime);
@@ -52,6 +55,7 @@ export function SegmentedControl({ title = 'Steps', options = PERIODS, onChange 
     pick(Math.max(0, Math.min(options.length - 1, index)));
   }
 
+  const firstShape = drawThumb({ position: 0, speed: 0 }, width);
   return (
     <div className="gooey-segments" style={{ '--count': options.length }}>
       <style>{css}</style>
@@ -75,14 +79,9 @@ export function SegmentedControl({ title = 'Steps', options = PERIODS, onChange 
         ))}
         {/* The same words in white on green. Only the part in the shape of the thumb shows, so
             a letter turns white exactly where the goo is. */}
-        <span className="segments-shade" aria-hidden="true">
-          <span
-            ref={thumb}
-            className="segments-thumb"
-            style={{ clipPath: drawThumb({ position: 0, speed: 0 }, width) }}
-          >
-            {options.map(({ name }) => <span key={name}>{name}</span>)}
-          </span>
+        <span ref={side} className="segments-side" style={{ clipPath: firstShape }} aria-hidden="true" />
+        <span ref={thumb} className="segments-thumb" style={{ clipPath: firstShape }} aria-hidden="true">
+          {options.map(({ name }) => <span key={name}>{name}</span>)}
         </span>
       </div>
     </div>
@@ -152,10 +151,14 @@ const css = `
 .gooey-segments label, .gooey-segments .segments-thumb > span { position: relative; display: grid; place-items: center; padding-bottom: 4px; font-size: 15px; }
 .gooey-segments label { color: #565965; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
-.gooey-segments .segments-shade { position: absolute; inset: 0; filter: drop-shadow(0 4px 0 #07693f); pointer-events: none; }
-.gooey-segments .segments-thumb { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--count), 1fr); background: #0b8f57; color: #fff; }
+/* The dark side is the same shape, 4px lower. */
+.gooey-segments .segments-side { position: absolute; inset: 4px 0 -4px; background: #07693f; pointer-events: none; }
+.gooey-segments .segments-thumb { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--count), 1fr); background: #0b8f57; color: #fff; pointer-events: none; }
 .gooey-segments input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .gooey-segments .segments-tray:has(:focus-visible) { outline: 2px solid #2f6bff; outline-offset: 2px; }
+
+/* The icon's empty layer for details would be filtered for nothing. */
+.gooey-segments g > g:empty { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .gooey-segments .segments-value { animation-name: gooey-segments-fade; }

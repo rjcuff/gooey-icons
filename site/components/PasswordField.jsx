@@ -172,7 +172,7 @@ const eyeDrawing = {
 function GooFilter({ id }) {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-      <filter id={id} x="-50%" y="-10%" width="200%" height="120%" colorInterpolationFilters="sRGB">
+      <filter id={id} x="-50%" y="15%" width="200%" height="70%" colorInterpolationFilters="sRGB">
         <feGaussianBlur stdDeviation="1" />
         <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 7 -2.6" />
       </filter>
@@ -242,6 +242,9 @@ const css = `
 .gooey-password button:active { transform: scale(0.92); }
 .gooey-password button:focus-visible { outline: 2px solid #2f6bff; outline-offset: -2px; }
 .gooey-password .password-icon { height: 32px; }
+
+/* The icon's empty layer for details would be filtered for nothing. */
+.gooey-password g > g:empty { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .gooey-password button { transform: none !important; }
