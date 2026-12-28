@@ -5,9 +5,12 @@ import { setUpComponentDialog } from '../componentDialog.js';
 import { COMPONENTS } from '../components/index.js';
 import { createCardFooter } from './cardFooter.js';
 
+const NO_CODE = 'The code did not load. Reload the page to try again.';
+
 // Fills list with one card per component. Each card holds the real, working thing.
 export function createComponentGrid(list) {
   let openedButton = null;
+  let getCode = null; // comes a moment later, see code.js
   const openDialog = setUpComponentDialog({
     onClose: () => openedButton.focus({ preventScroll: true }),
   });
@@ -20,10 +23,11 @@ export function createComponentGrid(list) {
 
     const { footer, codeButton } = createCardFooter({
       name: component.name,
-      getCode: () => component.code,
-      onOpen: () => {
+      getCode: () => getCode(component.file),
+      onOpen: async () => {
         openedButton = codeButton;
-        openDialog(component);
+        await codeLoading;
+        openDialog({ ...component, code: getCode?.(component.file) ?? NO_CODE });
       },
     });
 
@@ -34,4 +38,8 @@ export function createComponentGrid(list) {
   }
 
   list.replaceChildren(...COMPONENTS.map(createCard));
+
+  const codeLoading = import('../components/code.js').then((module) => {
+    getCode = module.getCode;
+  }, () => {}); // no network: the pop-up says so
 }
