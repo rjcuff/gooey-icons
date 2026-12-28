@@ -1,0 +1,24 @@
+{
+  "name": "gooey-icons",
+  "version": "0.1.0",
+  "description": "Icons that melt. 54 animated goo icons for React and plain JavaScript.",
+  "keywords": ["icons", "animated", "gooey", "svg", "react", "motion", "spring"],
+  "license": "MIT",
+  "author": "Ryan Cuff",
+  "homepage": "https://gooey.ryancuff.com",
+  "repository": { "type": "git", "url": "git+https://github.com/rjcuff/gooey-icons.git" },
+  "bugs": "https://github.com/rjcuff/gooey-icons/issues",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
+    "./vanilla": { "types": "./src/vanilla.d.ts", "default": "./src/vanilla.js" }
+  },
+  "files": ["src"],
+  "scripts": {
+    "dev": "npm --prefix site run dev",
+    "build": "npm --prefix site run build"
+  },
+  "peerDependencies": { "react": "^18.0.0 || ^19.0.0" },
+  "peerDependenciesMeta": { "react": { "optional": true } }
+}

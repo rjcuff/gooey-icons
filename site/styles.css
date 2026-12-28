@@ -1,0 +1,405 @@
+/* In this order: general, top of the page, tabs, wall, search, pop-up, colors, slider,
+   tooltip, small screens, reduced motion. */
+:root {
+  color-scheme: dark;
+  --bg: #0c0c0d;
+  --card: #1e1e20;
+  --text: #ffffff;
+  --soft: #a3a3ab;
+  --raised: #2b2b2e; /* things on top of a card */
+  --button: var(--card); /* round buttons. The cat's face on GitHub follows it. */
+  --mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+/* The page behind an open pop-up does not scroll. */
+html:has(dialog[open]) { overflow: hidden; }
+[hidden] { display: none !important; }
+body {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  /* Stops one long line of code from making the whole page wider. */
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 800 15px/1.4 Nunito, "Arial Rounded MT Bold", system-ui, sans-serif;
+}
+button { font: inherit; }
+svg { height: auto; } /* createIcon sets a size, but here each place has its own */
+fieldset { margin: 0; border: 0; padding: 0; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Hidden on screen, still read out by screen readers. */
+.screen-reader-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Things you press */
+button, .round-button {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.round-button, .main-button { border: 0; transition: transform 150ms var(--ease-out); }
+.round-button:active, .main-button:active { transform: scale(0.97); }
+.round-button svg, .main-button svg { width: 24px; overflow: visible; }
+.round-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--button);
+}
+.main-button {
+  display: flex;
+  flex-direction: row-reverse; /* the icon goes before the word */
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px 0 16px;
+  border-radius: 99px;
+  background: #fff;
+  color: #111112;
+}
+.copy-button { position: relative; display: grid; flex: none; }
+
+/* Top of the page */
+header { position: relative; display: grid; justify-items: center; padding: 48px 20px 16px; }
+#github { position: absolute; top: 16px; right: 20px; }
+.name {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  display: flex;
+  flex-direction: row-reverse; /* the icon goes before the word */
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  font: 400 22px/1 "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+}
+h1, h2 { margin: 0; font: 400 28px/1 "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif; }
+h1 { font-size: clamp(38px, 5vw, 60px); letter-spacing: -0.02em; text-align: center; text-wrap: balance; }
+.install { width: 100%; max-width: 440px; margin-top: 20px; }
+.install .tabs { margin: 0 auto 4px; }
+.command {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 4px 0 24px;
+  border-radius: 99px;
+  background: var(--card);
+}
+.command code { flex: 1; overflow-x: auto; font: 500 15px/1.4 var(--mono); white-space: nowrap; }
+
+/* Tabs. tabs.js adds .highlight, a copy of the row in the picked colors, and slides
+   a window over it. Words and background always change together because they are
+   one thing being uncovered. */
+.tabs {
+  position: relative;
+  width: fit-content;
+  border-radius: 99px;
+}
+.row { display: flex; }
+.row > * {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px; /* the smallest comfortable size for a finger */
+  padding: 0 14px;
+  color: var(--soft);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease;
+}
+.row input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.tabs:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.highlight {
+  position: absolute;
+  inset: 0;
+  background: var(--card);
+  pointer-events: none;
+}
+.highlight > * { color: var(--text); }
+.highlight.slide { transition: clip-path 250ms var(--ease-in-out); }
+
+/* Wall. The layer holds every icon and moves as one piece. */
+.wall { --icon: 64px; position: relative; min-height: 460px; overflow: hidden; }
+.surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: none; /* the icon you are on gets a ring instead */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  /* The browser scrolls the page up and down. Sideways is for the wall. */
+  touch-action: pan-y;
+}
+.layer { position: absolute; top: 0; left: 0; will-change: transform; }
+/* A cell is bigger than its icon, so it is easy to press. wall.js puts its middle in place. */
+.cell {
+  position: absolute;
+  width: calc(var(--icon) + 24px);
+  height: calc(var(--icon) + 24px);
+  margin: calc(var(--icon) / -2 - 12px);
+  padding: 12px;
+  border-radius: 24px;
+}
+.surface:focus-visible .active { outline: 3px solid #fff; outline-offset: 2px; }
+.holder { position: relative; }
+.holder img, .live svg { display: block; width: var(--icon); height: var(--icon); }
+.live { position: absolute; inset: 0; }
+.live svg { overflow: visible; }
+.can-drag .surface { cursor: grab; }
+.on-icon .surface { cursor: pointer; }
+.dragging .surface { cursor: grabbing; }
+
+/* The edges fade out. It lies on top, so nothing has to be masked while the wall moves. */
+.wall::after {
+  --fade: var(--bg), transparent;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--fade)) top / 100% 48px,
+    linear-gradient(to top, var(--fade)) bottom / 100% 120px,
+    linear-gradient(to right, var(--fade)) left / min(10%, 120px) 100%,
+    linear-gradient(to left, var(--fade)) right / min(10%, 120px) 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.no-match { position: absolute; inset: 0 24px 88px; display: grid; place-items: center; margin: 0; color: var(--soft); text-align: center; pointer-events: none; }
+
+/* Search */
+.search {
+  position: absolute;
+  z-index: 1;
+  bottom: 24px;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  width: min(320px, 100% - 32px);
+  height: 52px;
+  padding: 0 4px 0 18px;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+}
+.search:focus-within { outline: 3px solid #fff; outline-offset: 2px; }
+.search-icon { display: grid; flex: none; }
+.search-icon svg { width: 22px; overflow: visible; }
+.search input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  padding: 0 12px;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* less than this makes an iPhone zoom in */
+}
+.search input::placeholder { color: var(--soft); opacity: 1; }
+.search .round-button svg { width: 18px; }
+
+/* Pop-up. Leaving is a little quicker than arriving. */
+.icon-dialog {
+  --button: var(--raised);
+  width: min(920px, 100% - 40px);
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  border: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 32px;
+  background: var(--card);
+  color: var(--text);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: 150ms var(--ease-out) allow-discrete;
+  transition-property: opacity, transform, display, overlay;
+}
+.icon-dialog[open] { opacity: 1; transform: none; transition-duration: 220ms; }
+.icon-dialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
+  opacity: 0;
+  transition: 150ms ease allow-discrete;
+  transition-property: opacity, display, overlay;
+}
+.icon-dialog[open]::backdrop { opacity: 1; transition-duration: 220ms; }
+@starting-style {
+  .icon-dialog[open] { opacity: 0; transform: scale(0.96); }
+  .icon-dialog[open]::backdrop { opacity: 0; }
+}
+.panel { display: grid; grid-template-columns: 1fr 1fr; }
+.stage { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: 72px 24px 24px; }
+.blob { border: 0; padding: 0; border-radius: 32px; background: none; }
+.blob svg { display: block; width: 240px; aspect-ratio: 1; overflow: visible; }
+.player { display: flex; gap: 12px; }
+.controls { display: grid; gap: 12px; padding: 16px 24px 24px 0; }
+.title-row, .format-row { display: flex; align-items: center; justify-content: space-between; }
+.note { color: var(--soft); font-size: 13px; }
+.icon-dialog .highlight { background: var(--raised); }
+.icon-dialog pre {
+  height: 176px;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--bg);
+  font: 500 13px/1.6 var(--mono);
+}
+.icon-dialog pre code { font: inherit; }
+#copy-code .main-button { justify-content: center; width: 100%; }
+
+/* Colors. The dot is smaller than the part you can press. */
+.color-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 44px)); justify-content: space-between; }
+.swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+.swatch::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--swatch);
+  transition: transform 150ms var(--ease-out);
+}
+/* The icon's own color is a drop, so it stands out from the twelve round ones. */
+.own-swatch::before { border-radius: 50% 0 50% 50%; rotate: -45deg; }
+.swatch:active::before { transform: scale(0.92); }
+.swatch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+/* The picked one gets a ring in its own color, the focused one a white ring around it all. */
+.swatch:has(:checked)::before { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--swatch); }
+.swatch:has(:focus-visible) { border-radius: 16px; outline: 3px solid #fff; outline-offset: -2px; }
+
+/* Gooeyness slider. --filled goes from 0 to 1 and --fill is the icon's color. */
+.goo-slider {
+  --filled-to: calc(14px + (100% - 28px) * var(--filled)); /* the middle of the thumb */
+  --track: linear-gradient(var(--fill, #fff) 0 0) 0 0 / var(--filled-to) 100% no-repeat #3a3a3f;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+}
+.goo-end { color: var(--soft); font-size: 13px; }
+.goo-slider input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  border-radius: 99px;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+/* Every rule is here twice, because Chrome and Safari use other names than Firefox. */
+.goo-slider input::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: var(--track); }
+.goo-slider input::-moz-range-track { height: 10px; border-radius: 99px; background: var(--track); }
+.goo-slider input::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--card);
+  appearance: none;
+}
+.goo-slider input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--card);
+}
+
+/* Tooltip. It fades and grows in and out, unless you go straight from one to the next. */
+.tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #fff;
+  color: #111112;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.97);
+  /* display and overlay keep it on screen until it has faded out. */
+  transition: 125ms var(--ease-out) allow-discrete;
+  transition-property: opacity, transform, display, overlay;
+}
+.tooltip:popover-open { opacity: 1; transform: none; }
+@starting-style {
+  .tooltip:popover-open { opacity: 0; transform: scale(0.97); }
+}
+.tooltip.instant { transition: none; }
+
+/* Phones can get stuck in a hover state after a tap, so only a real pointer gets one. */
+@media (hover: hover) and (pointer: fine) {
+  .row > label:hover { color: var(--text); }
+}
+
+@media (max-width: 640px) {
+  header { padding: 60px 16px 8px; }
+  #github { top: 8px; right: 12px; }
+  .name { top: 8px; left: 16px; }
+  .install { margin-top: 12px; }
+  .wall { --icon: 52px; }
+  .row > * { padding: 0 11px; }
+}
+
+/* The pop-up becomes a sheet from the bottom, with Copy always in reach. */
+@media (max-width: 760px) {
+  .icon-dialog {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    border-radius: 32px 32px 0 0;
+    transform: translateY(100%);
+  }
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .stage { padding: 56px 16px 8px; row-gap: 20px; }
+  .blob svg { width: 168px; }
+  .controls { padding: 8px 16px 0; }
+  .title-row .round-button { position: absolute; top: 12px; right: 12px; }
+  .title-row { justify-content: center; }
+  .icon-dialog pre { height: 140px; }
+  #copy-code { position: sticky; bottom: 0; padding: 8px 0 16px; background: var(--card); }
+  @starting-style { .icon-dialog[open] { transform: translateY(100%); } }
+}
+
+/* Fades stay, movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .highlight.slide { transition: none; }
+  .round-button:active, .main-button:active, .swatch:active::before, .tooltip, .icon-dialog { transform: none; }
+  @starting-style { .tooltip:popover-open, .icon-dialog[open] { transform: none; } }
+}

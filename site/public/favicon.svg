@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="96" height="96" role="img" aria-label="Heart">
+  <filter id="goo-heart-ff1f57-50" filterUnits="userSpaceOnUse" x="-24" y="-24" width="112" height="112" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="2.4"/>
+    <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="shape"/>
+    <feColorMatrix in="shape" values=".78 0 0 0 0  0 .74 0 0 0  0 0 .82 0 0  0 0 0 1 0" result="side"/>
+    <feOffset in="shape" dy="-3.2" result="up"/>
+    <feComposite in="up" in2="shape" operator="in" result="top"/>
+    <feMerge><feMergeNode in="side"/><feMergeNode in="top"/></feMerge>
+  </filter>
+  <g filter="url(#goo-heart-ff1f57-50)" fill="#ff1f57" stroke="#ff1f57" stroke-width="0">
+    <polygon points="7.60 29.00 14.00 41.00 31.00 57.00 33.00 57.00 33.00 20.00 20.00 20.00"/>
+    <polygon points="56.40 29.00 50.00 41.00 33.00 57.00 31.00 57.00 31.00 20.00 44.00 20.00"/>
+    <circle cx="20.00" cy="23.00" r="13.50"/>
+    <circle cx="44.00" cy="23.00" r="13.50"/>
+    <circle cx="32.00" cy="30.00" r="5.00"/>
+    <circle cx="32.00" cy="44.00" r="5.00"/>
+  </g>
+</svg>

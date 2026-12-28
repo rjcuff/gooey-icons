@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%NAME%</title>
+<!-- seo.js adds the description, the share image and more. It also fills in the %WORDS%. -->
+<meta name="theme-color" content="#0c0c0d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@800&display=swap">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header>
+  <!-- main.js draws the icon inside. -->
+  <span class="name" id="name">%NAME%</span>
+  <a class="round-button" id="github" href="%GITHUB_URL%" aria-label="GitHub"></a>
+  <h1>%TAGLINE%.</h1>
+
+  <!-- installBlock.js adds one tab per package manager. -->
+  <section class="install" aria-label="Install">
+    <fieldset class="tabs" id="install-tabs"></fieldset>
+    <div class="command"><code id="command"></code></div>
+  </section>
+</header>
+
+<!-- wall/wall.js fills the layer, and moves it when you drag. -->
+<main class="wall" id="wall">
+  <h2 class="screen-reader-only">%ICON_COUNT% icons</h2>
+  <p class="screen-reader-only">%ICON_NAMES%</p>
+  <div class="surface" role="listbox" tabindex="0" aria-label="Icons">
+    <div class="layer"></div>
+  </div>
+  <p class="no-match" id="no-match" role="status" hidden></p>
+
+  <div class="search" role="search">
+    <span class="search-icon" id="search-icon"></span>
+    <input id="search" type="text" placeholder="Search icons" aria-label="Search icons"
+      autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <button class="round-button" id="clear-search" type="button" aria-label="Clear search" hidden></button>
+    <span class="screen-reader-only" id="search-status" role="status"></span>
+  </div>
+</main>
+
+<!-- iconDialog.js opens this for the icon you click. -->
+<dialog class="icon-dialog" id="icon-dialog" aria-labelledby="icon-name">
+  <div class="panel">
+    <div class="stage">
+      <button class="blob" id="blob" type="button">
+        <svg viewBox="0 0 64 64" aria-hidden="true"></svg>
+      </button>
+      <div class="player">
+        <button class="round-button" id="previous" type="button" aria-label="Previous icon"></button>
+        <button class="main-button" id="play" type="button">Play</button>
+        <button class="round-button" id="next" type="button" aria-label="Next icon"></button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="title-row">
+        <h2 id="icon-name" aria-live="polite"></h2>
+        <button class="round-button" id="close" type="button" aria-label="Close"></button>
+      </div>
+      <div id="colors"></div>
+      <div id="goo"></div>
+      <div class="format-row">
+        <fieldset class="tabs" id="format-tabs"></fieldset>
+        <span class="note" id="format-note"></span>
+      </div>
+      <pre id="code-block" tabindex="0"><code id="code"></code></pre>
+      <div id="copy-code"></div>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
