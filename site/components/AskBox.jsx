@@ -45,6 +45,7 @@ export function AskBox({ onAsk = pretend, suggestions = Object.keys(ANSWERS), pl
   useEffect(() => {
     let lastWidth = 0;
     const observer = new ResizeObserver(([entry]) => {
+      if (!input.current) return; // just removed from the page
       if (entry.contentRect.width === lastWidth) return;
       lastWidth = entry.contentRect.width;
       fitQuestion(input.current);
